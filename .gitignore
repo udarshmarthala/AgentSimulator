@@ -1,0 +1,30 @@
+# Env
+.env
+CLAUDE.local.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# DB
+*.db
+*.sqlite
+
+# Reports
+reports/
+
+# IDE
+.vscode/
+.idea/
+*.swp

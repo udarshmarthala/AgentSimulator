@@ -1,0 +1,63 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'f=\"$CLAUDE_FILE_PATH\"; if [[ \"$f\" == *.py ]]; then cd backend && ruff check \"$f\" --fix 2>&1 | head -20; fi'",
+            "description": "Auto-fix Python linting after every file edit"
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'f=\"$CLAUDE_FILE_PATH\"; if [[ \"$f\" == *.tsx || \"$f\" == *.ts ]]; then cd frontend && npm run typecheck 2>&1 | tail -20; fi'",
+            "description": "TypeScript check after every TSX/TS file edit"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'f=\"$CLAUDE_FILE_PATH\"; if [[ \"$f\" == *migrations/* || \"$f\" == */models/*.py ]]; then echo \"⚠️  DB model or migration changed — run: alembic revision --autogenerate && alembic upgrade head\"; fi'",
+            "description": "Remind to run Alembic migration when DB models change"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'echo \"Session ended. Run docker-compose up to verify full stack.\"'",
+            "description": "Reminder to verify full stack on session end"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pytest*)",
+      "Bash(npm run*)",
+      "Bash(alembic*)",
+      "Bash(docker-compose*)",
+      "Bash(ruff*)",
+      "Bash(black*)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git add*)",
+      "Bash(git commit*)"
+    ],
+    "deny": [
+      "Bash(git push origin main)",
+      "Bash(git push origin master)",
+      "Bash(rm -rf*)",
+      "Bash(DROP TABLE*)",
+      "Bash(psql * -c 'DROP*')"
+    ]
+  }
+}
